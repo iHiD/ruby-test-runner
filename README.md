@@ -12,6 +12,53 @@ For example:
 ./bin/run.sh two-fer ~/solution-238382y7sds7fsadfasj23j/ ~/solution-238382y7sds7fsadfasj23j/output
 ```
 
+## Running a project
+
+A project is an exercise that is written once and solved in any language.
+The student's program calls functions from a small library that ships with the project (for example `move` and `turn_left` for a maze).
+The library appends one JSON line per call to a file, and the website replays those calls to animate and judge the run.
+
+`./bin/run-project.sh $PATH_TO_FILES $PATH_FOR_OUTPUT` runs the student's `main.rb` once for each file in `$PATH_TO_FILES/scenarios/*.json`, and writes `$PATH_FOR_OUTPUT/results.json`.
+
+For each run it sets two environment variables:
+
+- `PROJECT_SCENARIO_FILE` is the path of the scenario's JSON file, which the project's library reads.
+- `PROJECT_COMMANDS_FILE` is the path of the file to which the project's library appends its JSON lines.
+
+`results.json` looks like this:
+
+```json
+{
+  "version": 1,
+  "scenarios": [
+    {
+      "slug": "maze-1",
+      "exit_code": 0,
+      "timed_out": false,
+      "stdout": "",
+      "stderr": "",
+      "commands": [
+        { "name": "move", "line": 3 },
+        { "name": "turn_left", "line": 4 }
+      ]
+    }
+  ]
+}
+```
+
+The runner knows nothing about any particular project.
+[test/fixtures/project_maze/input](test/fixtures/project_maze/input) holds an example project: a maze library, a scenario and a solution.
+
+To run a project in the Docker image, override the entrypoint:
+
+```bash
+docker run --rm --network none \
+    --mount type=bind,src="${solution_dir}",dst=/solution \
+    --mount type=bind,src="${output_dir}",dst=/output \
+    --entrypoint /opt/test-runner/bin/run-project.sh \
+    exercism/ruby-test-runner /solution /output
+```
+
 ## Running the tests
 
 Before running the tests, first install the dependencies:

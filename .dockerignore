@@ -11,3 +11,5 @@ node_modules/
 Dockerfile
 !bin/run.sh
 !bin/run.rb
+!bin/run-project.sh
+!bin/run-project.rb
