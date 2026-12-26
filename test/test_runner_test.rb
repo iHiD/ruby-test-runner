@@ -5,7 +5,6 @@ class TestRunnerTest < Minitest::Test
     assert_fixture(
       :pass,
       {
-        version: 2,
         status: :pass,
         message: nil,
         tests: [
@@ -33,7 +32,6 @@ class TestRunnerTest < Minitest::Test
     assert_fixture(
       :pass_ruby_3_syntax,
       {
-        version: 2,
         status: :pass,
         message: nil,
         tests: [
@@ -55,7 +53,6 @@ class TestRunnerTest < Minitest::Test
   def test_fail
     assert_fixture(
       :fail, {
-        version: 2,
         status: :fail,
         message: nil,
         tests: [
@@ -95,7 +92,6 @@ Traceback (most recent call first):
     assert_fixture(
       :deep_exception,
       {
-        version: 2,
         status: :fail,
         message: nil,
         tests: [

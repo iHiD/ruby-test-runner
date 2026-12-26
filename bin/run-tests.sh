@@ -31,6 +31,10 @@ for test_dir in tests/*; do
     #   -e "s~${test_dir_path}~/solution~g" \
     #   "${results_file_path}"
 
+    # The features are the same in every results.json, and
+    # test/list_features_test.rb checks them, so they are left out here.
+    sed -i -E 's/"features":\{[^}]*\},//' "${results_file_path}"
+
     echo "${test_dir_name}: comparing results.json to expected_results.json"
     diff "${results_file_path}" "${expected_results_file_path}"
 

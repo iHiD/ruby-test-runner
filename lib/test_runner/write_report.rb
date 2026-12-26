@@ -18,7 +18,7 @@ module TestRunner
 
     def json
       {
-        version: 2,
+        features: ListFeatures.(),
         status:,
         message:,
         tests:
