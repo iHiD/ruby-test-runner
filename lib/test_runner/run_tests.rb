@@ -26,6 +26,7 @@ module TestRunner
 
     def call
       create_reporter!
+      capture_stdout!
       configure_minitest!
       load_test_files!
     end
@@ -34,6 +35,8 @@ module TestRunner
     def create_reporter!
       Minitest::ExercismReporter.init(exercise, output_path)
     end
+
+    def capture_stdout! = reporter.capture_stdout!
 
     def configure_minitest!
       Minitest.extensions << "exercism"

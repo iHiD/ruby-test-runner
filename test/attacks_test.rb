@@ -14,7 +14,8 @@ class AttacksTest < Minitest::Test
             output: %(#{Array.new(500) { 'a' }.join}\n\n...Output was truncated. Please limit to 500 chars...),
             message: "Expected: \"One for you, one for me.\"\n  Actual: false"
           }
-        ]
+        ],
+        stdout: %(#{Array.new(500) { 'a' }.join}\n\n...Output was truncated. Please limit to 500 chars...)
       }
     )
   end

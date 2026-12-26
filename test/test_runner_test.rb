@@ -75,7 +75,9 @@ class TestRunnerTest < Minitest::Test
             status: :pass,
             output: "The name is Bob.\nHere's another line.\n"
           }
-        ]
+        ],
+        stdout: "The name is Alice.\nHere's another line.\nThe name is Bob.\nHere's another line.\n" \
+                "The name is fred.\nHere's another line.\n"
       }
     )
   end
