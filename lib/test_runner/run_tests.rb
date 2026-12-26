@@ -11,13 +11,6 @@ ENV["MT_NO_PLUGINS"] = "1"
 require "minitest/autorun"
 require "minitest/pride_plugin"
 
-require_relative "write_report"
-require_relative "extract_metadata"
-require_relative "extract_test_metadata"
-require_relative "extract_standard_exception_error_message"
-require_relative "extract_syntax_exception_error_message"
-require_relative "extract_failure_error_message"
-
 require_relative "../minitest_ext/exercism_plugin"
 require_relative "../minitest_ext/exercism_reporter"
 require_relative "../minitest_ext/minitest"

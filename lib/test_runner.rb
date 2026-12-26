@@ -2,6 +2,11 @@ require 'mandate'
 require 'json'
 
 module TestRunner
-end
+  def self.autoload_commands(namespace, dir)
+    Dir["#{dir}/*.rb"].each do |file|
+      namespace.autoload(File.basename(file, ".rb").split("_").map(&:capitalize).join.to_sym, file)
+    end
+  end
 
-require_relative "test_runner/run_tests"
+  autoload_commands(self, "#{__dir__}/test_runner")
+end
