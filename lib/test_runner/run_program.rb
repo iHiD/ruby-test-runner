@@ -12,6 +12,7 @@ module TestRunner
     def call
       enter_program_directory!
       announce_features!
+      TraceLines.(program, events)
       run_program!
     end
 
