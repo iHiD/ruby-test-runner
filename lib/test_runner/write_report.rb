@@ -1,4 +1,4 @@
-class TestRunner
+module TestRunner
   class WriteReport
     include Mandate
 

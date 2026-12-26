@@ -7,7 +7,7 @@ require 'prism'
 # looks for tests (def test_...). Each of these then
 # gets passed into the ExtractTestMetadata.() command
 # to get its metadata.
-class TestRunner
+module TestRunner
   class ExtractMetadata < Prism::Visitor
     include Mandate
 
