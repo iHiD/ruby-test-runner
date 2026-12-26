@@ -26,7 +26,7 @@ class Minitest::Test
   end
 
   def assert_fixture(fixture, expected)
-    actual = run_fixture(fixture)
+    actual = run_fixture(fixture).except("features")
     assert_equal JSON.parse(expected.to_json), actual
     assert_test_run_exited_cleanly
   end

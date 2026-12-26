@@ -12,6 +12,26 @@ For example:
 ./bin/run.sh two-fer ~/solution-238382y7sds7fsadfasj23j/ ~/solution-238382y7sds7fsadfasj23j/output
 ```
 
+## Features
+
+`results.json` has a `features` object, which lists what this runner can do.
+It is the same in every result, and takes the place of the `version` key, which the file no longer has.
+
+```json
+"features": {
+  "tests": ["results_per_test"],
+  "programs": []
+}
+```
+
+`tests` lists what the runner can do when it runs tests, and `programs` lists what it can do when it runs a program.
+
+| Feature | Meaning |
+|---|---|
+| `tests.results_per_test` | `results.json` has a result for each test, with its name, code, status, message and output |
+
+`TestRunner::ListFeatures` builds the object.
+
 ## Running the tests
 
 Before running the tests, first install the dependencies:
