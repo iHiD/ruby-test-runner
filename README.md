@@ -20,7 +20,7 @@ It is the same in every result, and takes the place of the `version` key, which 
 ```json
 "features": {
   "tests": ["results_per_test"],
-  "programs": []
+  "programs": ["stdout"]
 }
 ```
 
@@ -29,8 +29,43 @@ It is the same in every result, and takes the place of the `version` key, which 
 | Feature | Meaning |
 |---|---|
 | `tests.results_per_test` | `results.json` has a result for each test, with its name, code, status, message and output |
+| `programs.stdout` | What a program prints reaches the caller untouched, on the program's standard output |
+
+Each further feature of a program run has its own page in [docs/programs](docs/programs), named after the feature.
+The `programs` list holds `stdout` and one name for each of those pages.
 
 `TestRunner::ListFeatures` builds the object.
+
+## Running a program
+
+The runner can also run a student's program once, connected to a caller on the other end of two named pipes.
+The program calls functions from a small library, each call goes to the caller over one pipe, and the reply comes back over the other.
+The caller decides what each call does.
+
+`./bin/run-program.sh $PATH_TO_FILES` runs `main.rb` in `$PATH_TO_FILES`.
+The caller sets two environment variables before it starts the script:
+
+- `INTEROP_CALLS` is the path of the pipe to which the program writes its calls.
+- `INTEROP_REPLIES` is the path of the pipe from which the program reads the reply to each call.
+
+The script runs the program with `TestRunner::RunProgram`.
+The program's output, error output and exit code are the same as with `ruby main.rb`.
+
+`RunProgram` can also send events to the caller on the calls pipe.
+An event is one line of fields with a tab between each: `@` and the event's name, then the event's own fields.
+Inside a field, a tab is written `\t`, a new line `\n`, a carriage return `\r` and a backslash `\\`.
+An event gets no reply.
+Events and calls share one pipe, so the caller reads them in the order they happened.
+
+It sends one event before the program starts, which names every feature of the runner as its group, a dot and its name:
+
+```
+@launched	tests.results_per_test	programs.stdout
+```
+
+[test/fixtures/program_maze/input](test/fixtures/program_maze/input) holds an example: a maze library (its functions are called as `Maze.move`), the Ruby layer that sends its calls, and a solution.
+The library and that layer come from the caller's side, and are only here for the tests.
+[test/fake_caller.rb](test/fake_caller.rb) stands in for the caller in the tests.
 
 ## Running the tests
 

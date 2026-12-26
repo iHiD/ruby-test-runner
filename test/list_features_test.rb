@@ -7,7 +7,7 @@ class ListFeaturesTest < Minitest::Test
   end
 
   def test_programs
-    assert_empty TestRunner::ListFeatures.()[:programs]
+    assert_includes TestRunner::ListFeatures.()[:programs], :stdout
   end
 
   def test_a_test_run_reports_them
