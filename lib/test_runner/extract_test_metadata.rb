@@ -1,4 +1,4 @@
-class TestRunner
+module TestRunner
   class ExtractTestMetadata < Prism::Visitor
     include Mandate
 

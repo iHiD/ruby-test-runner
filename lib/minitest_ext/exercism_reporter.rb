@@ -39,9 +39,9 @@ module Minitest
       message =
         case e
         when SyntaxError
-          ExtractSyntaxExceptionErrorMessage.(e)
+          TestRunner::ExtractSyntaxExceptionErrorMessage.(e)
         else
-          ExtractStandardExceptionErrorMessage.(e)
+          TestRunner::ExtractStandardExceptionErrorMessage.(e)
         end
 
       write_report(:error, message:)
@@ -121,7 +121,7 @@ module Minitest
 
       def message
         if result.error?
-          ExtractFailureErrorMessage.(result.failure)
+          TestRunner::ExtractFailureErrorMessage.(result.failure)
         else
           result.failure.to_s
         end
