@@ -17,6 +17,7 @@ require "minitest/pride_plugin"
 require_relative "write_report"
 require_relative "extract_metadata"
 require_relative "extract_test_metadata"
+require_relative "extract_structured_errors"
 
 require_relative "minitest_ext/extract_standard_exception_error_message"
 require_relative "minitest_ext/extract_syntax_exception_error_message"
@@ -55,7 +56,7 @@ class TestRunner
       begin
         require test_file
       rescue StandardError, SyntaxError => e
-        reporter.exception_raised!(e)
+        reporter.exception_raised!(e, input_path)
         next
       end
     end

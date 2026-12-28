@@ -5,7 +5,7 @@ class TestRunnerTest < Minitest::Test
     assert_fixture(
       :pass,
       {
-        features: { tests: ["results_per_test"] },
+        features: { tests: %w[results_per_test structured_errors] },
         status: :pass,
         message: nil,
         tests: [
@@ -33,7 +33,7 @@ class TestRunnerTest < Minitest::Test
     assert_fixture(
       :pass_ruby_3_syntax,
       {
-        features: { tests: ["results_per_test"] },
+        features: { tests: %w[results_per_test structured_errors] },
         status: :pass,
         message: nil,
         tests: [
@@ -55,7 +55,7 @@ class TestRunnerTest < Minitest::Test
   def test_fail
     assert_fixture(
       :fail, {
-        features: { tests: ["results_per_test"] },
+        features: { tests: %w[results_per_test structured_errors] },
         status: :fail,
         message: nil,
         tests: [
@@ -95,7 +95,7 @@ Traceback (most recent call first):
     assert_fixture(
       :deep_exception,
       {
-        features: { tests: ["results_per_test"] },
+        features: { tests: %w[results_per_test structured_errors] },
         status: :fail,
         message: nil,
         tests: [
@@ -118,6 +118,46 @@ Traceback (most recent call first):
       expected = "Line 3: undefined local variable or method 'raise_an_error_because_i_am_a_random_method' for main (NameError)"
       assert_equal expected, actual['message']
 
+      expected_errors = [
+        {
+          kind: "runtime",
+          type: "NameError",
+          message: "undefined local variable or method 'raise_an_error_because_i_am_a_random_method' for main",
+          file: "two_fer_test.rb",
+          start_line: 3,
+          stack: [{ file: "two_fer_test.rb", start_line: 3, function: nil }]
+        }
+      ]
+      assert_equal JSON.parse(expected_errors.to_json), actual['errors']
+
+      assert_test_run_exited_cleanly
+    end
+  end
+
+  def test_error_while_loading_code
+    with_tmp_dir_for_fixture(:error_in_code) do |_input_dir, output_dir|
+      actual = JSON.parse(File.read(output_dir / "results.json"))
+      assert_equal "error", actual["status"]
+
+      expected = "Line 6: undefined local variable or method 'default_name' for module TwoFer (NameError)"
+      assert_equal expected, actual['message']
+
+      expected_errors = [
+        {
+          kind: "runtime",
+          type: "NameError",
+          message: "undefined local variable or method 'default_name' for module TwoFer",
+          file: "two_fer.rb",
+          start_line: 6,
+          stack: [
+            { file: "two_fer.rb", start_line: 6, function: nil },
+            { file: "two_fer.rb", start_line: 1, function: nil },
+            { file: "two_fer_test.rb", start_line: 2, function: nil }
+          ]
+        }
+      ]
+      assert_equal JSON.parse(expected_errors.to_json), actual['errors']
+
       assert_test_run_exited_cleanly
     end
   end
@@ -134,6 +174,20 @@ Traceback (most recent call first):
             | ^ unexpected ',', ignoring it
       SYNTAX_ERRORS
       assert_equal expected, actual['message']
+
+      expected_errors = [
+        {
+          kind: "syntax",
+          type: "SyntaxError",
+          message: "unexpected ',', ignoring it",
+          file: "two_fer_test.rb",
+          start_line: 3,
+          start_column: 1,
+          end_line: 3,
+          end_column: 2
+        }
+      ]
+      assert_equal JSON.parse(expected_errors.to_json), actual['errors']
 
       assert_test_run_exited_cleanly
     end
@@ -152,6 +206,23 @@ Traceback (most recent call first):
             |    ^ unexpected ',', expecting end-of-input
       SYNTAX_ERRORS
       assert_equal expected, actual['message']
+
+      expected_errors = [
+        "unexpected ',', expecting end-of-input",
+        "unexpected ',', ignoring it"
+      ].map do |message|
+        {
+          kind: "syntax",
+          type: "SyntaxError",
+          message:,
+          file: "two_fer.rb",
+          start_line: 2,
+          start_column: 4,
+          end_line: 2,
+          end_column: 5
+        }
+      end
+      assert_equal JSON.parse(expected_errors.to_json), actual['errors']
 
       assert_test_run_exited_cleanly
     end

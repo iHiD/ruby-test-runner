@@ -19,13 +19,48 @@ It takes the place of the `version` key.
 
 ```json
 "features": {
-  "tests": ["results_per_test"]
+  "tests": ["results_per_test", "structured_errors"]
 }
 ```
 
 | Feature | Meaning |
 |---|---|
 | `tests.results_per_test` | `results.json` has a result for each test. |
+| `tests.structured_errors` | When a syntax error or an exception stops the files loading, `results.json` gives the error as data in `errors`, as well as text in `message`. |
+
+### Structured errors
+
+When the status is `error`, `results.json` has an `errors` list next to `message`.
+For a syntax error, the list has one entry for each error Prism finds in the file.
+For an exception raised while the files load, the list has one entry.
+
+```json
+"errors": [
+  {
+    "kind": "syntax",
+    "type": "SyntaxError",
+    "message": "unexpected ',', ignoring it",
+    "file": "two_fer_test.rb",
+    "start_line": 3,
+    "start_column": 1,
+    "end_line": 3,
+    "end_column": 2
+  }
+]
+```
+
+| Key | Value |
+|---|---|
+| `kind` | `syntax` for a `SyntaxError`, and `runtime` for any other exception |
+| `type` | The exception's class name |
+| `message` | The error's message, with no file name or position in it |
+| `file` | The file, relative to the solution's folder, or `null` when the error is in no file of the solution |
+| `start_line` | The line, counted from 1, or `null` when the error is in no file of the solution |
+| `start_column`, `end_line`, `end_column` | For a syntax error, the span of the error, counted in characters from 1, where the end column is just after the last character |
+| `stack` | For an exception, each place in the solution's files that was running, innermost first, with its `file`, `start_line` and `function` (`null` at the top level of a file or class) |
+
+Errors raised inside a test stay as text in that test's `message`.
+`ExtractStructuredErrors` builds the list.
 
 ## Running the tests
 

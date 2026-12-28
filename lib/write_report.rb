@@ -2,11 +2,14 @@ class TestRunner
   class WriteReport
     include Mandate
 
-    def initialize(path, status, tests: [], message: nil)
+    FEATURES = { tests: %w[results_per_test structured_errors] }.freeze
+
+    def initialize(path, status, tests: [], message: nil, errors: nil)
       @path = path
       @status = status
       @tests = tests
       @message = message
+      @errors = errors
     end
 
     def call
@@ -14,15 +17,16 @@ class TestRunner
     end
 
     private
-    attr_reader :path, :status, :message, :tests
+    attr_reader :path, :status, :message, :errors, :tests
 
     def json
       {
-        features: { tests: ["results_per_test"] },
+        features: FEATURES,
         status:,
         message:,
+        errors:,
         tests:
-      }.to_json
+      }.reject { |key, value| key == :errors && value.nil? }.to_json
     end
   end
 end
