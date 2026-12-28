@@ -35,7 +35,7 @@ module Minitest
       tests.all? { |t| t.status == :pass } ? :pass : :fail
     end
 
-    def exception_raised!(e)
+    def exception_raised!(e, input_path)
       message =
         case e
         when SyntaxError
@@ -44,7 +44,7 @@ module Minitest
           ExtractStandardExceptionErrorMessage.(e)
         end
 
-      write_report(:error, message:)
+      write_report(:error, message:, errors: ExtractStructuredErrors.(e, input_path))
     end
 
     def report_written?
@@ -70,10 +70,10 @@ module Minitest
       reset_user_output
     end
 
-    def write_report(status, tests: nil, message: nil)
+    def write_report(status, tests: nil, message: nil, errors: nil)
       return if report_written?
 
-      TestRunner::WriteReport.(path, status, tests:, message:)
+      TestRunner::WriteReport.(path, status, tests:, message:, errors:)
       @report_written = true
     end
 
