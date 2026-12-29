@@ -19,7 +19,7 @@ It is the same in every result, and takes the place of the `version` key, which 
 
 ```json
 "features": {
-  "tests": ["results_per_test"],
+  "tests": ["results_per_test", "stdout", "stdout_per_test"],
   "programs": ["stdout"]
 }
 ```
@@ -28,8 +28,16 @@ It is the same in every result, and takes the place of the `version` key, which 
 
 | Feature | Meaning |
 |---|---|
-| `tests.results_per_test` | `results.json` has a result for each test, with its name, code, status, message and output |
+| `tests.results_per_test` | `results.json` has a result for each test, with its name, code, status and message |
+| `tests.stdout` | `results.json` has a top-level `stdout` with everything the code printed during the run, in the order it was printed |
+| `tests.stdout_per_test` | Each test's result has an `output` with what the code printed while that test ran |
 | `programs.stdout` | What a program prints reaches the caller untouched, on the program's standard output |
+
+Printing means writing to `$stdout`, with `puts`, `print`, `p`, `pp`, `printf` or `$stdout.write`, or passing something to the runner's own `debug` method.
+The top-level `stdout` also holds what is printed while a file loads, before any test starts.
+Each test's `output` is cut at 500 characters, and so is the top-level `stdout`.
+A run that prints nothing has no `stdout` key, and a test that prints nothing has no `output` key.
+Output written to the `STDOUT` constant, to standard error or by a child process is left out of both.
 
 Each further feature of a program run has its own page in [docs/programs](docs/programs), named after the feature.
 The `programs` list holds `stdout` and one name for each of those pages.

@@ -12,8 +12,13 @@ module Minitest
 
     def start; end
 
+    def capture_stdout!
+      $stdout = run_output
+    end
+
     def prerecord(*)
       reset_user_output
+      $stdout = user_output
     end
 
     def set_metadata(test_file, metadata)
@@ -23,6 +28,9 @@ module Minitest
     end
 
     def record(result)
+      run_output << user_output.string
+      $stdout = run_output
+
       test_metadata = metadata[result.source_location.first][result.name]
       tests << TestResult.new(result, user_output, test_metadata)
     end
@@ -56,7 +64,7 @@ module Minitest
     end
 
     private
-    attr_reader :exercise, :path, :results, :tests, :user_output, :metadata
+    attr_reader :exercise, :path, :results, :tests, :user_output, :run_output, :metadata
 
     def initialize(exercise, path)
       super()
@@ -66,6 +74,7 @@ module Minitest
       @tests = []
       @report_written = false
       @metadata = {}
+      @run_output = StringIO.new
 
       reset_user_output
     end
@@ -73,7 +82,7 @@ module Minitest
     def write_report(status, tests: nil, message: nil)
       return if report_written?
 
-      TestRunner::WriteReport.(path, status, tests:, message:)
+      TestRunner::WriteReport.(path, status, tests:, message:, stdout: run_output.string)
       @report_written = true
     end
 
@@ -127,14 +136,7 @@ module Minitest
         end
       end
 
-      # Output should be restricted to the first 500 chars
-      # and an message should be appended if longer.
-      def output
-        str = output_stream.string
-        return str if str.length <= 500
-
-        %(#{str[0, 500]}\n\n...Output was truncated. Please limit to 500 chars...)
-      end
+      def output = TestRunner::TruncateOutput.(output_stream.string)
     end
   end
 end

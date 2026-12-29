@@ -2,11 +2,12 @@ module TestRunner
   class WriteReport
     include Mandate
 
-    def initialize(path, status, tests: [], message: nil)
+    def initialize(path, status, tests: [], message: nil, stdout: "")
       @path = path
       @status = status
       @tests = tests
       @message = message
+      @stdout = stdout
     end
 
     def call
@@ -14,7 +15,7 @@ module TestRunner
     end
 
     private
-    attr_reader :path, :status, :message, :tests
+    attr_reader :path, :status, :message, :tests, :stdout
 
     def json
       {
@@ -22,7 +23,9 @@ module TestRunner
         status:,
         message:,
         tests:
-      }.to_json
+      }.merge(printed).to_json
     end
+
+    def printed = stdout.empty? ? {} : { stdout: TruncateOutput.(stdout) }
   end
 end

@@ -3,7 +3,7 @@ require "test_runner"
 
 class ListFeaturesTest < Minitest::Test
   def test_tests
-    assert_equal %i[results_per_test], TestRunner::ListFeatures.()[:tests]
+    assert_equal %i[results_per_test stdout stdout_per_test], TestRunner::ListFeatures.()[:tests]
   end
 
   def test_programs
