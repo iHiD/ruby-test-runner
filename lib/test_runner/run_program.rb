@@ -13,6 +13,8 @@ module TestRunner
       enter_program_directory!
       announce_features!
       run_program!
+    rescue Exception => e # rubocop:disable Lint/RescueException
+      ReportError.(e, path, events)
     end
 
     private
