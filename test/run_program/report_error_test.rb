@@ -6,6 +6,11 @@ class ReportErrorTest < Minitest::Test
     assert_includes FakeCaller.run_code.features, "programs.structured_errors"
   end
 
+  def test_prism_is_not_loaded_without_a_syntax_error
+    run = FakeCaller.run_code(%(puts defined?(Prism).inspect\n))
+    assert_equal "nil\n", run.stdout
+  end
+
   def test_syntax_error
     run = FakeCaller.run_code(%(require_relative "maze"\n\nif true\n  Maze.move\n))
     assert_equal 1, run.exit_code

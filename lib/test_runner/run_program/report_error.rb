@@ -1,4 +1,3 @@
-require "prism"
 require "error_highlight"
 
 module TestRunner
@@ -103,8 +102,11 @@ module TestRunner
         exception.full_message(highlight: false)
       end
 
+      # Every run loads this file to list its feature. Loading Prism adds
+      # about 60 ms, so we load it here, when a syntax error is reported.
       memoize
       def syntax_error
+        require "prism"
         Prism.parse_file(path).errors.min_by { |error| [error.location.start_line, error.location.start_column] }
       end
 
