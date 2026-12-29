@@ -13,6 +13,7 @@ module TestRunner
       enter_program_directory!
       CaptureOutput.(path, events)
       announce_features!
+      TraceLines.(program, events)
       run_program!
     rescue Exception => e # rubocop:disable Lint/RescueException
       ReportError.(e, path, events)
